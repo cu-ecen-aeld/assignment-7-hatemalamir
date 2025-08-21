@@ -56,6 +56,7 @@ static void tiny_enable_ms(struct uart_port *port)
 {
 }
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 11, 0)
 static void tiny_tx_chars(struct uart_port *port)
 {
 	struct circ_buf *xmit = &port->state->xmit;
@@ -87,6 +88,9 @@ static void tiny_tx_chars(struct uart_port *port)
 	if (uart_circ_empty(xmit))
 		tiny_stop_tx(port);
 }
+#else
+static void tiny_tx_chars(struct uart_port *port) {}
+#endif
 
 static void tiny_start_tx(struct uart_port *port)
 {
@@ -143,7 +147,7 @@ static void tiny_break_ctl(struct uart_port *port, int break_state)
 }
 
 static void tiny_set_termios(struct uart_port *port,
-			     struct ktermios *new, struct ktermios *old)
+			     struct ktermios *new, const struct ktermios *old)
 {
 	int baud, quot, cflag = new->c_cflag;
 	/* get the byte size */

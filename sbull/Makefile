@@ -11,7 +11,7 @@ endif
 
 EXTRA_CFLAGS += $(DEBFLAGS)
 # for case RM_SIMPLE fall through
-EXTRA_CFLAGS += -I.. -Wno-implicit-fallthrough
+EXTRA_CFLAGS += -I.. -I../include -Wno-implicit-fallthrough
 
 ifneq ($(KERNELRELEASE),)
 # call from kernel build system

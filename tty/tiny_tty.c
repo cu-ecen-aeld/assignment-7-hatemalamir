@@ -27,6 +27,7 @@
 #include <linux/seq_file.h>
 #include <linux/uaccess.h>
 #include <linux/version.h>
+#include "proc_ops_version.h"
 
 #define DRIVER_VERSION "v2.0"
 #define DRIVER_AUTHOR "Greg Kroah-Hartman <greg@kroah.com>"
@@ -165,8 +166,8 @@ static void tiny_close(struct tty_struct *tty, struct file *file)
 		do_close(tiny);
 }
 
-static int tiny_write(struct tty_struct *tty,
-		      const unsigned char *buffer, int count)
+static ssize_t tiny_write(struct tty_struct *tty,
+		      const u8 *buffer, size_t count)
 {
 	struct tiny_serial *tiny = tty->driver_data;
 	int i;
@@ -223,7 +224,7 @@ exit:
 
 #define RELEVANT_IFLAG(iflag) ((iflag) & (IGNBRK|BRKINT|IGNPAR|PARMRK|INPCK))
 
-static void tiny_set_termios(struct tty_struct *tty, struct ktermios *old_termios)
+static void tiny_set_termios(struct tty_struct *tty, const struct ktermios *old_termios)
 {
 	unsigned int cflag;
 
@@ -511,7 +512,7 @@ static int __init tiny_init(void)
 	int i;
 
 	/* allocate the tty driver */
-	tiny_tty_driver = alloc_tty_driver(TINY_TTY_MINORS);
+	tiny_tty_driver = compatible_alloc_tty_driver(TINY_TTY_MINORS);
 	if (!tiny_tty_driver)
 		return -ENOMEM;
 
@@ -535,7 +536,7 @@ static int __init tiny_init(void)
 	retval = tty_register_driver(tiny_tty_driver);
 	if (retval) {
 		pr_err("failed to register tiny tty driver");
-		put_tty_driver(tiny_tty_driver);
+		compatible_put_tty_driver(tiny_tty_driver);
 		return retval;
 	}
 
